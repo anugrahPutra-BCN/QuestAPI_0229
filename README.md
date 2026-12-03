@@ -11,3 +11,9 @@ Edit
 <img width="454" height="335" alt="image" src="https://github.com/user-attachments/assets/40887d39-54d1-4a3b-bae5-630a5d4a6ebe" />
 
 <img width="461" height="340" alt="image" src="https://github.com/user-attachments/assets/a5ad45c6-c97c-42ee-b591-05e9af591319" />
+
+Delete
+
+<img width="444" height="342" alt="image" src="https://github.com/user-attachments/assets/ed9b7842-a799-489e-be40-a3f15b7ffc8e" />
+
+<img width="456" height="341" alt="image" src="https://github.com/user-attachments/assets/0394e4de-3b50-4101-bf7f-33bb9a439b23" />
