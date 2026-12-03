@@ -1,6 +1,7 @@
 package com.example.mydatasiswa.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,12 +44,10 @@ import com.example.mydatasiswa.viewmodel.StatusUiSiswa
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    //edit 2 : tambahkan parameter onNavigateToItemEntry
-    onNavigateToItemEntry: () -> Unit,
-
+    navigateToItemEntry: () -> Unit,
+    navigateToItemUpdate: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel
-        .Factory)
+    viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
@@ -62,21 +61,20 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onNavigateToItemEntry,
+                onClick = navigateToItemEntry,
                 shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(id = R.dimen
-                    .padding_large))
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string
-                        .entry_siswa)
+                    contentDescription = stringResource(R.string.entry_siswa)
                 )
             }
         }
     ) { innerPadding ->
         HomeBody(
             siswaUiState = viewModel.listSiswa,
+            onItemClick = navigateToItemUpdate,
             retryAction = viewModel::loadSiswa,
             modifier = Modifier
                 .padding(innerPadding)
@@ -88,7 +86,7 @@ fun HomeScreen(
 @Composable
 fun HomeBody(
     siswaUiState: StatusUiSiswa,
-    //edit 1 : tambahkan parameter retryAction
+    onItemClick: (Int) -> Unit = {},
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -97,10 +95,10 @@ fun HomeBody(
         modifier = modifier
     ) {
         when (siswaUiState) {
-            is StatusUiSiswa.Loading -> LoadingScreen(modifier = modifier
-                .fillMaxSize())
+            is StatusUiSiswa.Loading -> LoadingScreen(modifier = modifier.fillMaxSize())
             is StatusUiSiswa.Success -> SiswaList(
                 siswa = siswaUiState.siswa,
+                onItemClick = { onItemClick(it.id) },
                 modifier = modifier.fillMaxWidth()
             )
             is StatusUiSiswa.Error -> ErrorScreen(
@@ -121,15 +119,13 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier =
-    Modifier) {
+fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(R.string.gagal), modifier = Modifier.padding(16
-            .dp))
+        Text(stringResource(R.string.gagal), modifier = Modifier.padding(16.dp))
         Button(onClick = retryAction) {
             Text(stringResource(R.string.retry))
         }
@@ -138,19 +134,17 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier =
 
 @Composable
 fun SiswaList(
-    siswa : List<DataSiswa>,
-    //edit 2 : tambahkan parameter onItemClick
+    siswa: List<DataSiswa>,
+    onItemClick: (DataSiswa) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     LazyColumn(modifier = modifier) {
-        items(items = siswa, key = { it.id }) {
-                person ->
+        items(items = siswa, key = { it.id }) { person ->
             SiswaCard(
                 siswa = person,
                 modifier = Modifier
-                    .padding(dimensionResource(id = R.dimen
-                        .padding_small))
-//                .clickable { onItemClick(person) }
+                    .padding(dimensionResource(id = R.dimen.padding_small))
+                    .clickable { onItemClick(person) }
             )
         }
     }
